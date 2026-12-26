@@ -1,0 +1,34 @@
+=== Meridian Supply: Operational Ontology Fusion Demo ===
+Objects fused: {'Account': 8, 'Invoice': 5, 'Order': 8, 'Shipment': 4, 'Ticket': 5}
+Links created: 34
+ER auto-matches: 6 | Grey-zone reviews: 0
+Schema-drift issues: 11
+Quarantined records: 6
+Open conflicts: 7
+Total active order exposure: $117,390.00
+
+Quarantined records:
+  - [duplicate_key] erp_accounts.csv / ERP-A101: Duplicate ERP account_id ERP-A101
+  - [missing_required_field] erp_accounts.csv / row-10: Missing required account_id or account_name
+  - [duplicate_key] erp_orders.csv / ORD-5008: Duplicate order_id ORD-5008 (conflicting total $11040.00 vs $11500.00)
+  - [bad_date] erp_orders.csv / ORD-5009: Unparseable order_date '2026-13-45'
+  - [negative_total] erp_orders.csv / ORD-5010: Negative total_usd ($-4200.00) blocked by firewall
+  - [negative_total] invoices.txt / INV-3006: Negative invoice ($-500.00) without is_credit_memo=true
+
+Open conflicts:
+  - CNF-0001 [credit_limit_mismatch] Kestrel Ind. North: ERP credit limit $120,000 vs CRM $150,000
+  - CNF-0002 [credit_limit_mismatch] Bramwell Robotics & Tooling: ERP credit limit $85,000 vs CRM $125,000
+  - CNF-0003 [credit_limit_mismatch] Northgate Fluid Systems: ERP credit limit $60,000 vs CRM $90,000
+  - CNF-0004 [invoice_line_mismatch] INV-3003: header $15,100.00 vs line sum $14,250.00 (delta $850.00)
+  - CNF-0005 [invoice_line_mismatch] INV-3005: header $14,500.00 vs line sum $13,200.00 (delta $1,300.00)
+  - CNF-0006 [credit_hold_ticket] Bramwell Robotics & Tooling on ERP credit hold with open ticket TCK-801
+  - CNF-0007 [credit_hold_ticket] Northgate Fluid Systems on ERP credit hold with open ticket TCK-802
+
+Writeback planned: WBP-A0D45BAE — Reconcile INV-3003 (use_line_sum): $15,100.00 -> $14,250.00
+  Blast radius: {"affected_objects": 2, "delta_usd": -850.0, "order_id": "ORD-5003"}
+  Diff INV-3003.stated_total_usd: 15100.0 -> 14250.0
+  Diff INV-3003.status: 'disputed' -> 'reconciled'
+  Applied (applied): INV-3003 stated_total_usd=14250.0
+  Rolled back (rolled_back): INV-3003 stated_total_usd=15100.0
+
+Audit chain integrity: valid=True entries=4
